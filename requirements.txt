@@ -1,0 +1,6 @@
+# Direct dependencies only. Each line answers "why is this here?"
+fastapi>=0.115          # web framework: routing, validation, OpenAPI docs
+uvicorn[standard]>=0.30 # ASGI server that actually runs the app
+pydantic-settings>=2.3  # typed settings loaded from environment/.env
+pytest>=8.0             # test runner
+httpx>=0.27             # HTTP client required by FastAPI's TestClient

@@ -1,0 +1,29 @@
+"""Application configuration.
+
+All config comes from the environment (or a local .env file) — never from
+hardcoded values. If a value is present but invalid, the app must refuse to
+start with a clear error instead of booting in a broken state.
+"""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="INFERDESK_",
+        env_file=".env",
+        env_file_encoding="utf-8",
+    )
+
+    app_name: str = "inferdesk"
+    # Literal, not str: a typo like "prod" fails at startup, not in production.
+    environment: Literal["development", "test", "production"] = "development"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Build settings once and reuse them (env vars don't change mid-process)."""
+    return Settings()

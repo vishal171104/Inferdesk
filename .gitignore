@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+
+# Environment — real secrets never enter git
+.env
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
