@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     app_name: str = "inferdesk"
     # Literal, not str: a typo like "prod" fails at startup, not in production.
     environment: Literal["development", "test", "production"] = "development"
+    # No default on purpose: an app that cannot know its database must not boot.
+    database_url: str
 
 
 @lru_cache
