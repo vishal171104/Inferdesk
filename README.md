@@ -13,6 +13,16 @@ via Docker Compose).
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Liveness probe — no auth, no dependency checks |
+| `POST /documents` | Upload a `.pdf`/`.txt` (multipart field `file`) → `201` with document ID, status `processing`, `Location` header. Rejections: unsupported type `415`, empty `400`, over 10 MiB `413`, DB down `503` |
+
+```bash
+curl -F "file=@report.pdf" http://127.0.0.1:8000/documents
+# {"id":"5efa15b1-...","filename":"report.pdf","status":"processing",...}
+```
+
+Uploaded bytes are read (bounded by `INFERDESK_MAX_UPLOAD_BYTES`) but not yet
+processed — the synchronous extract→chunk→embed pipeline is the next
+component, so documents currently stay `processing`.
 
 **Database:** one table so far, `documents` — one row per uploaded file:
 UUID id, filename, status (`processing → ready / failed`, enforced by a CHECK

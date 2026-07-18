@@ -2,10 +2,13 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 
 from gateway.config import get_settings
 from gateway.db import Base, engine
+from gateway.routers import documents
 
 settings = get_settings()
 
@@ -24,6 +27,19 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app.include_router(documents.router)
+
+
+@app.exception_handler(OperationalError)
+async def database_unavailable(request: Request, exc: OperationalError) -> JSONResponse:
+    """The DB dying mid-run is an outage, not a bug: 503 (retryable, our
+    side), never 500. Retry-After tells well-behaved clients when to retry;
+    pool_pre_ping heals the connection pool once Postgres returns."""
+    return JSONResponse(
+        status_code=503,
+        content={"detail": "database unavailable; try again shortly"},
+        headers={"Retry-After": "5"},
+    )
 
 
 @app.get("/health")

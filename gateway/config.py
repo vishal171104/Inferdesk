@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     # No default on purpose: an app that cannot know its database must not boot.
     database_url: str
+    # Upload size cap in bytes (default 10 MiB) — bounds memory per request.
+    max_upload_bytes: int = 10 * 1024 * 1024
 
 
 @lru_cache
